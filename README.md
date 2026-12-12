@@ -1,14 +1,23 @@
 # IC-706 Memory Programmer
 
-A local browser app for editing memories on the Icom IC-706, IC-706MKII and IC-706MKIIG with a Digirig Mobile configured for CI-V. The app uses Web Serial to talk directly to the Digirig serial port. Channel plans are stored in the browser, and CSV files provide a portable copy.
+A browser app for editing memories on the Icom IC-706, IC-706MKII and IC-706MKIIG with a Digirig Mobile configured for CI-V. The app uses Web Serial to talk directly to the Digirig serial port. Channel plans are stored in the browser, and CSV files provide a portable copy.
 
-## Run it
+## Open the app
+
+1. Open the [IC-706 Memory Programmer](https://toddinpal.github.io/ic706-memory-programmer/) in desktop Chrome or Edge on Windows, macOS or Linux.
+2. Choose **Try simulator** to practice, or connect your Digirig, choose **Connect serial port** and select its port.
+
+The hosted app requires no Node.js installation. If you used the app on localhost, export your plan there and import the CSV into the hosted app. Each address has its own browser storage.
+
+The [User Manual](USER-MANUAL.md) covers installation, programming, the CTCSS preset bank, CSV backups and troubleshooting.
+
+## Run offline with Node.js
 
 1. Open a terminal in this folder with Node.js 20 or later installed.
 2. Run `npm start`.
 3. Open [localhost:7060](http://localhost:7060) in desktop Chrome or Edge on Windows, macOS or Linux. Use **Try simulator** to try the editor without a radio.
 
-The server listens on the local computer. The app has no external dependencies and can run offline. Run `npm test` for the protocol and CSV tests.
+The server listens on the local computer. After you have Node.js and the project files, you can run the app offline without installing any other dependencies. Run `npm test` for the protocol and CSV tests.
 
 ## Connect and program
 
