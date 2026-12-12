@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10161e">
+  <title>IC-706 Memory Programmer</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="shell header-inner">
+      <div class="brand-icon" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <h1>IC-706 <span>Memory Programmer</span></h1>
+      <span class="connection-state" id="connection-state" data-kind="offline"><i></i><span id="connection-label">Disconnected</span></span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="connection" aria-label="Radio connection">
+      <label class="model-control">Radio model
+        <select id="model">
+          <option value="706">IC-706</option><option value="706mkii">IC-706MKII</option><option value="706mkiig" selected>IC-706MKIIG</option>
+        </select>
+      </label>
+      <label class="address-control">CI-V address
+        <span class="address"><input id="address" maxlength="2" value="58" spellcheck="false" autocomplete="off" aria-label="CI-V address in hex"><span>HEX</span></span>
+      </label>
+      <label class="baud-control">Baud rate
+        <select id="baud"><option>300</option><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option></select>
+      </label>
+      <div class="connection-actions">
+        <button id="connect" class="primary">Connect serial port</button>
+        <button id="demo" type="button">Try simulator</button>
+      </div>
+      <button class="text-button connection-help" id="help">Setup help</button>
+    </section>
+
+    <div class="operation" role="status" id="operation" data-kind="neutral">
+      <span class="operation-dot" aria-hidden="true"></span><span id="operation-message">Connect a radio to read its memories, or try the simulator.</span>
+      <progress id="progress" hidden></progress><button id="stop" hidden>Stop after channel</button>
+    </div>
+
+    <div class="workspace">
+      <section class="panel list-panel" aria-labelledby="memory-title">
+        <div class="panel-heading">
+          <div><h2 id="memory-title">Memory channels</h2><p id="channel-count"></p></div>
+          <div class="file-actions">
+            <button id="tone-setup">CTCSS preset setup</button>
+            <button id="import">Import CSV</button>
+            <button id="export">Export CSV</button>
+            <input type="file" id="file" accept=".csv,text/csv" hidden>
+          </div>
+        </div>
+        <div class="table-tools">
+          <div class="search"><span aria-hidden="true"></span><input type="search" id="search" placeholder="Find a channel" aria-label="Find a channel"></div>
+          <select id="band-filter" aria-label="Filter by band"><option value="">All bands</option></select>
+          <select id="view-filter" aria-label="Filter by channel status">
+            <option value="all">All channels</option><option value="populated">Programmed or planned</option><option value="pending">Pending writes</option><option value="special">Scan edges and calls</option>
+          </select>
+        </div>
+        <div class="table-area" id="table-area" tabindex="0" aria-label="Memory channel list">
+          <table>
+            <thead><tr><th scope="col">Ch</th><th scope="col">Name</th><th scope="col">RX (MHz)</th><th scope="col">Band</th><th scope="col">Mode</th><th scope="col">TX setup</th><th scope="col">Status</th></tr></thead>
+            <tbody id="channel-rows"></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="shown-count"></span><div><button id="read-all">Read all</button><button id="write-all" class="primary">Write pending <span id="pending-count"></span></button></div></div>
+      </section>
+
+      <section class="panel editor" aria-labelledby="edit-title">
+        <div class="panel-heading"><div><h2 id="edit-title">Channel 01</h2><p id="edit-subtitle">Regular memory</p></div><span id="edit-status" class="badge">Unread</span></div>
+        <form id="channel-form">
+          <fieldset id="channel-fields">
+            <label>Memory name <small>Channel plan</small><input name="name" placeholder="Optional" autocomplete="off"></label>
+            <div class="field-row">
+              <label>RX frequency <small>MHz</small><input name="rx" inputmode="decimal" placeholder="146.520" autocomplete="off"></label>
+              <label>Band<output id="edit-band">—</output></label>
+            </div>
+            <div class="field-row">
+              <label>Mode<select name="mode"></select></label>
+              <label>IF filter<select name="filter"><option value="">Radio default</option><option value="0">Code 00</option><option value="1">Code 01</option><option value="2">Code 02</option></select></label>
+            </div>
+            <div class="field-row">
+              <label>Duplex<select name="duplex"></select></label>
+              <label id="shift-label"><span id="shift-title">TX frequency</span><small>MHz</small><input name="shift" inputmode="decimal" placeholder="—" autocomplete="off"></label>
+            </div>
+            <div class="field-row">
+              <label>Tone mode<select name="toneMode"></select></label>
+              <label>TX CTCSS <small id="tx-tone-label">Hz · Front panel</small><input name="toneHz" inputmode="decimal" placeholder="Optional" autocomplete="off"></label>
+            </div>
+            <div class="preset-field" id="preset-field">
+              <label>TX CTCSS preset<select name="tonePreset" aria-describedby="edit-hint"></select></label>
+            </div>
+            <div class="field-row">
+              <label>RX TSQL <small>Hz · Front panel</small><input name="squelchHz" inputmode="decimal" placeholder="Optional" autocomplete="off"></label>
+              <label>Scan select <small>Front panel</small><select name="scanSelection"></select></label>
+            </div>
+            <label class="comment-field">Comment <small>Channel plan</small><textarea name="comment" rows="2"></textarea></label>
+            <p id="edit-hint" class="edit-hint"></p>
+            <p id="edit-error" role="alert" hidden></p>
+            <div class="draft-actions"><button id="stage-clear" type="button" class="text-button danger">Stage clear</button><button id="save" type="submit">Save draft</button></div>
+          </fieldset>
+        </form>
+        <div class="editor-footer"><button id="read-one">Read channel</button><button id="write-one" class="primary">Write channel</button></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="help-dialog">
+    <div class="dialog-content">
+      <h2>Connect the Digirig</h2>
+      <ol>
+        <li>Use the CI-V-configured Digirig Mobile and connect its serial cable to the radio’s <strong>REMOTE</strong> jack. The audio/PTT cable can stay unplugged.</li>
+        <li>Match the radio model, CI-V address and baud rate. Set <strong>CI-V 731</strong> and <strong>CI-V TRN</strong> to <strong>OFF</strong>. Turn off Auto Repeater on models and regions that offer it when writing.</li>
+        <li>Close other radio-control software. In desktop Chrome or Edge, select <strong>Connect serial port</strong> and choose the Digirig serial port.</li>
+        <li>Start with <strong>Read channel</strong> on a known memory. Use a spare channel for the first write and check its settings on the radio.</li>
+      </ol>
+      <p>Reading switches the radio to memory mode. Writing uses VFO A and, for split channels, VFO B. Their settings can change during a write.</p>
+      <form method="dialog" class="dialog-actions"><button class="primary">Done</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="tone-setup-dialog" aria-labelledby="tone-setup-title">
+    <div class="dialog-content">
+      <h2 id="tone-setup-title">CTCSS preset setup</h2>
+      <p>Set each transmit tone on the radio. The app saves it in its assigned memory from 50–99 for use with FM channels across bands.</p>
+      <div class="field-row">
+        <label>Memory and tone<select id="tone-setup-channel"></select></label>
+        <label>Preset frequency (MHz)<input id="tone-setup-frequency" inputmode="decimal" value="446.000" autocomplete="off"></label>
+      </div>
+      <div class="tone-setup-progress">
+        <progress id="tone-setup-progress" max="50" value="0" aria-label="Presets saved in guided setup"></progress>
+        <span id="tone-setup-count"></span>
+      </div>
+      <p id="tone-setup-message" role="status"></p>
+      <ol id="tone-setup-instructions" hidden>
+        <li>Hold <strong>DISPLAY</strong> for two seconds. Use <strong>MENU</strong> to find <strong>Q6 RPTR TONE</strong>.</li>
+        <li>Turn the main dial to <strong id="tone-setup-hz"></strong>, then tap <strong>DISPLAY</strong> to exit Quick Set. Leave the radio on VFO A.</li>
+        <li>Confirm the tone on the radio before clicking <strong>Save preset</strong>. The app checks the saved receive frequency and FM-T setting.</li>
+      </ol>
+      <div class="dialog-actions tone-setup-actions">
+        <button id="tone-setup-close" type="button">Close</button>
+        <button id="tone-setup-action" type="button" class="primary"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-content">
+      <h2 id="confirm-title"></h2><p id="confirm-message"></p>
+      <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>Cancel</button><button value="confirm" id="confirm-action" class="primary"></button></form>
+    </div>
+  </dialog>
+</body>
+</html>
