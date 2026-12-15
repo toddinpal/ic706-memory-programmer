@@ -4,12 +4,22 @@ A browser app for editing memories on the Icom IC-706, IC-706MKII and IC-706MKII
 
 ## Open the app
 
-1. Open the [IC-706 Memory Programmer](https://toddinpal.github.io/ic706-memory-programmer/) in desktop Chrome or Edge on Windows, macOS or Linux.
+1. Open the [IC-706 Memory Programmer](https://toddinpal.github.io/ic706-memory-programmer/). Use desktop Chrome or Edge for radio programming.
 2. Choose **Try simulator** to practice, or connect your Digirig, choose **Connect serial port** and select its port.
 
 The hosted app requires no Node.js installation. If you used the app on localhost, export your plan there and import the CSV into the hosted app. Each address has its own browser storage.
 
 The [User Manual](USER-MANUAL.md) covers installation, programming, the CTCSS preset bank, CSV backups and troubleshooting.
+
+## Browser compatibility
+
+| Browser | Web Serial | Digirig use |
+| --- | --- | --- |
+| Current desktop Chrome or Edge | Available | Recommended for radio programming on Windows, macOS, and Linux. |
+| Desktop Firefox 151+ | Available | Unverified with the Digirig. |
+| Current Safari | Unavailable | Simulator-only. Choose **Try simulator**. |
+
+For radio programming, open the app over HTTPS or on `localhost` and allow access to the Digirig port when prompted. The simulator runs without serial access. [Web Serial requirements](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) · [Firefox Web Serial support](https://hacks.mozilla.org/2026/05/web-serial-support-in-firefox/) · [Browser support table](https://web-platform-dx.github.io/web-features-explorer/features/serial/)
 
 ## Run offline with Node.js
 

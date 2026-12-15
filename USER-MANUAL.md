@@ -40,10 +40,20 @@ For the first write, use a spare regular channel and read it first. Keep the rad
 
 ### Open the hosted app
 
-1. Open the [IC-706 Memory Programmer on GitHub Pages](https://toddinpal.github.io/ic706-memory-programmer/) in current desktop Chrome or Edge on Windows, macOS or Linux. This option requires an internet connection to load the page. No Node.js installation is required.
+1. Open the [IC-706 Memory Programmer on GitHub Pages](https://toddinpal.github.io/ic706-memory-programmer/). Use desktop Chrome or Edge for radio programming. The hosted app requires an internet connection to load and runs without Node.js.
 2. Choose **Try simulator** to practice, or follow the cable and connection steps below. The browser asks you which serial port the app can use.
 
 The radio commands go directly from the browser to your Digirig, and the channel plan stays in browser storage. To move a plan from localhost, export it to CSV in the local app, then import the file into the hosted app. Check **Pending writes** after the import because imported frequency rows can become drafts.
+
+### Browser compatibility
+
+| Browser | Web Serial | Digirig use |
+| --- | --- | --- |
+| Current desktop Chrome or Edge | Available | Recommended for radio programming on Windows, macOS, and Linux. |
+| Desktop Firefox 151+ | Available | Unverified with the Digirig. |
+| Current Safari | Unavailable | Simulator-only. Choose **Try simulator**. |
+
+For radio programming, open the app over HTTPS or on `localhost` and allow access to the Digirig port when prompted. The simulator runs without serial access. [Web Serial requirements](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) · [Firefox Web Serial support](https://hacks.mozilla.org/2026/05/web-serial-support-in-firefox/) · [Browser support table](https://web-platform-dx.github.io/web-features-explorer/features/serial/)
 
 ### Run offline with Node.js
 
@@ -377,7 +387,7 @@ In the simulator you can rehearse the sequence, check field validation and see h
 | Browser cannot reach the hosted app. | Check the internet connection and open the [GitHub Pages app](https://toddinpal.github.io/ic706-memory-programmer/) directly. If you have the project files and Node.js, use the offline version. |
 | Browser cannot reach the offline app. | Run `npm start` from the project folder and leave it running. Check the address printed by the terminal. If `localhost` has a local name-resolution problem, try `http://127.0.0.1:7060`. That address opens a separate browser plan. |
 | The terminal reports that port 7060 is in use. | Check for another running copy of the app. If you need another port, run `$env:PORT = '7061'` followed by `npm.cmd start` in PowerShell, or run `PORT=7061 npm start` in a macOS or Linux shell. Open the matching URL. |
-| **Connect serial port** is disabled or missing serial access. | Use desktop Chrome or Edge on the hosted HTTPS page or on localhost. If you are in the simulator, choose **Exit simulator** first. A managed browser may restrict serial access. |
+| **Connect serial port** is disabled or missing serial access. | Check [browser compatibility](#browser-compatibility) and use the hosted HTTPS page or localhost. If you are in the simulator, choose **Exit simulator** first. A managed browser may restrict serial access. |
 | The port chooser opens, but the Digirig is absent. | Verify that the USB cable carries data and that the CP210x port appears in the OS. Try a known data cable and a direct USB socket. On Linux check your account’s serial-device permissions. |
 | **No serial port selected.** | Open the chooser again and select the Digirig serial bridge. |
 | Opening the port fails. | Close other radio software, terminal programs and app tabs using the port. Disconnect and reconnect USB and check whether the OS reassigned the port. |
